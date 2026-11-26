@@ -2,6 +2,24 @@
 
 Small Android app that reproduces one startup trace on a Sentry project you own. Package `dev.sample.startupref`. The build to run is debug, file I/O instrumentation off.
 
+## What you should see
+
+![before: ui.load runs to the 30 s deadline. 30.47 s, deadline_exceeded, 176 children.](docs/images/before-ui-load.png)
+
+before: ui.load runs to the 30 s deadline. 30.47 s, deadline_exceeded, 176 children.
+
+![after: ui.load ends at full display. 2.55 s, ok, 4 children.](docs/images/after-ui-load.png)
+
+after: ui.load ends at full display. 2.55 s, ok, 4 children.
+
+![after: the startup requests are under app.startup. 2.10 s, ok, 77 children. Spans still open when it finishes are stored as deadline_exceeded.](docs/images/after-app-startup.png)
+
+after: the startup requests are under app.startup. 2.10 s, ok, 77 children. Spans still open when it finishes are stored as deadline_exceeded.
+
+![control_single_listener: duplicate listener removed. 6.91 s, ok, 101 children.](docs/images/control-ui-load.png)
+
+control_single_listener: duplicate listener removed. 6.91 s, ok, 101 children.
+
 You need JDK 17, an Android SDK, and `adb` on your PATH. Exactly one device or emulator must show as `device` in `adb devices` before the install command. The numbers below were measured on an arm64 API 36 emulator.
 
 The app issues 75 paired HTTP calls and 22 single calls to an in-process server, from 0.6 s to 6.7 s after process start. The Path is at 2.55 s. Every response body is closed. The two `SentryOkHttpEventListener` instances on each paired call are a construction in this app that reproduces the trace signature. They are not a claim about how another app installed its listeners. In `before` there is no custom `app.startup`, so `ui.load` stays open until the 30 s deadline: 75 `http.client` spans never finish, and the transaction has 176 children. In `after`, a bound `app.startup` is finished at the Path, and `ui.load` ends at full display.
