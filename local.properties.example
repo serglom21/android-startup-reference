@@ -1,2 +1,3 @@
-sdk.dir=/path/to/Android/sdk
+# sdk.dir=/path/to/Android/sdk
+# Android Studio or ANDROID_HOME supplies it.
 SENTRY_DSN=https://public@example.invalid/1
