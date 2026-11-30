@@ -8,11 +8,11 @@ Small Android app that reproduces one startup trace on a Sentry project you own.
 
 before: ui.load runs to the 30 s deadline. 30.47 s, deadline_exceeded, 176 children.
 
-![after: ui.load ends at full display. 2.55 s, ok, 4 children.](docs/images/after-ui-load.png)
+![after: ui.load ends at full display. 2.55 s, ok, 4 children.](<img width="1336" height="630" alt="Screenshot 2026-11-30 at 10 37 41 AM" src="https://github.com/user-attachments/assets/5abcd695-8d78-4c59-bb68-802642b56186" />)
 
 after: ui.load ends at full display. 2.55 s, ok, 4 children.
 
-![after: the startup requests are under app.startup. 2.10 s, ok, 77 children. Spans still open when it finishes are stored as deadline_exceeded.](docs/images/after-app-startup.png)
+![after: the startup requests are under app.startup. 2.10 s, ok, 77 children. Spans still open when it finishes are stored as deadline_exceeded.](<img width="1338" height="636" alt="Screenshot 2026-11-30 at 10 37 53 AM" src="https://github.com/user-attachments/assets/4613b32c-8d50-4fee-a325-9a12923b64f6" />)
 
 after: the startup requests are under app.startup. 2.10 s, ok, 77 children. Spans still open when it finishes are stored as deadline_exceeded.
 
