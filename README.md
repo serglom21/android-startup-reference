@@ -4,29 +4,27 @@ Small Android app that reproduces one startup trace on a Sentry project you own.
 
 ## What you should see
 
-![before: ui.load runs to the 30 s deadline. 30.47 s, deadline_exceeded, 176 children.](docs/images/before-ui-load.png)
+**Before.** `ui.load` runs to the 30 s deadline: 30.47 s, `deadline_exceeded`, 176 children. Full display is at 2.55 s.
 
-before: ui.load runs to the 30 s deadline. 30.47 s, deadline_exceeded, 176 children.
+![before: ui.load at 30.47 s with 176 children](docs/images/before-ui-load.png)
 
-![after: ui.load ends at full display. 2.55 s, ok, 4 children.]
-<img width="1336" height="630" alt="Screenshot 2026-11-30 at 10 37 41 AM" src="https://github.com/user-attachments/assets/5abcd695-8d78-4c59-bb68-802642b56186" />
+**After.** `ui.load` ends at full display: 2.55 s, `ok`, 4 children. The startup requests sit under a custom `app.startup` (2.10 s, `ok`, 77 children).
 
-after: ui.load ends at full display. 2.55 s, ok, 4 children.
+![after: ui.load at 2.55 s, with app.start and app.startup](docs/images/after-ui-load.png)
 
-![after: the startup requests are under app.startup. 2.10 s, ok, 77 children. Spans still open when it finishes are stored as deadline_exceeded.]
-<img width="1338" height="636" alt="Screenshot 2026-11-30 at 10 37 53 AM" src="https://github.com/user-attachments/assets/4613b32c-8d50-4fee-a325-9a12923b64f6" />
+Spans still open when `app.startup` finishes are stored as `deadline_exceeded`, clipped to the finish time.
 
-after: the startup requests are under app.startup. 2.10 s, ok, 77 children. Spans still open when it finishes are stored as deadline_exceeded.
+![after: app.startup with its 77 children](docs/images/after-app-startup.png)
 
-![control_single_listener: duplicate listener removed. 6.91 s, ok, 101 children.](docs/images/control-ui-load.png)
+**Control (`control_single_listener`).** Duplicate listener removed, no `app.startup`: `ui.load` ends `ok` at 6.91 s with 101 children.
 
-control_single_listener: duplicate listener removed. 6.91 s, ok, 101 children.
+![control: ui.load at 6.91 s, one http.client span per call](docs/images/control-ui-load.png)
 
 You need JDK 17, an Android SDK, and `adb` on your PATH. Exactly one device or emulator must show as `device` in `adb devices` before the install command. The numbers below were measured on an arm64 API 36 emulator.
 
 The app issues 75 paired HTTP calls and 22 single calls to an in-process server, from 0.6 s to 6.7 s after process start. The Path is at 2.55 s. Every response body is closed. The two `SentryOkHttpEventListener` instances on each paired call are a construction in this app that reproduces the trace signature. They are not a claim about how another app installed its listeners. In `before` there is no custom `app.startup`, so `ui.load` stays open until the 30 s deadline: 75 `http.client` spans never finish, and the transaction has 176 children. In `after`, a bound `app.startup` is finished at the Path, and `ui.load` ends at full display.
 
-Copy `local.properties.example` to `local.properties`. Set `sdk.dir` to your Android SDK (the same path as `ANDROID_HOME`) and `SENTRY_DSN` to your project's DSN. The DSN is read only from that file.
+Copy `local.properties.example` to `local.properties`. Set `SENTRY_DSN` to your project's DSN. `sdk.dir` is optional; Android Studio or `ANDROID_HOME` supplies it. The DSN is read only from that file.
 
 From this directory:
 
